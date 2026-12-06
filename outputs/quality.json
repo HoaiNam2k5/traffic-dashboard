@@ -1,0 +1,24 @@
+{
+  "timestamps": 34272,
+  "sensors": 207,
+  "raw_rows": 7094304,
+  "start": "2012-03-01 00:00:00",
+  "end": "2012-06-27 23:55:00",
+  "raw_zero_values": 575302,
+  "raw_null_values": 0,
+  "speed_unit": "mph",
+  "timezone_policy": "Source wall-clock timestamps preserved; Spark UTC used only for arithmetic; no Vietnam conversion.",
+  "duplicate_keys": 0,
+  "missing_coordinates": 0,
+  "clean_rows": 6519002,
+  "removed_rows": 575302,
+  "rules": [
+    "Drop null / NaN speed",
+    "Zero treated as missing or ambiguous, excluded rather than labeled congestion",
+    "Keep 0 < speed <= 100 mph",
+    "Deduplicate sensor_id + timestamp",
+    "No imputation of target or future values"
+  ],
+  "feature_rows": 6402121,
+  "invalid_target_alignment": 0
+}

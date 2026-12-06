@@ -1,0 +1,24 @@
+{
+  "valid_pairs": 9013,
+  "train_rows": 8886,
+  "test_rows": 127,
+  "train_start": "2020-07-04 15:30:00",
+  "train_end": "2021-01-19 20:30:00",
+  "test_start": "2021-01-20 08:45:00",
+  "test_end": "2021-04-22 13:45:00",
+  "split_date": "2021-01-20",
+  "split_basis": "distinct target dates",
+  "unit": "km/h",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "aggregation": "median in 15-minute windows",
+  "test": {
+    "random_forest": {
+      "mae_kmh": 7.13589445854491,
+      "rmse_kmh": 11.486784293283574
+    },
+    "persistence": {
+      "mae_kmh": 4.803149606299213,
+      "rmse_kmh": 10.295630140987
+    }
+  }
+}

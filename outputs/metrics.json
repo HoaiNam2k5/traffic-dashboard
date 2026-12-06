@@ -1,0 +1,131 @@
+{
+  "created_at_utc": "2026-12-06T15:34:03.060457+00:00",
+  "spark_version": "4.0.1",
+  "spark_master": "local[2]",
+  "hdfs_uri": "hdfs://namenode:9000/traffic",
+  "horizon_minutes": 15,
+  "speed_unit": "mph",
+  "congestion_threshold_mph": 30.0,
+  "congestion_definition": "Proxy: future measured speed < 30 mph; not independently verified congestion.",
+  "feature_columns": [
+    "speed",
+    "lag_5",
+    "lag_15",
+    "mean_30",
+    "std_30",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "latitude",
+    "longitude"
+  ],
+  "splits": {
+    "train": {
+      "n": 4533381,
+      "first": "2012-03-01 00:40:00",
+      "last": "2012-05-23 06:50:00",
+      "max_label_epoch": 1337756700
+    },
+    "validation": {
+      "n": 648622,
+      "first": "2012-05-23 07:10:00",
+      "last": "2012-06-04 04:25:00",
+      "max_label_epoch": 1338784800
+    },
+    "test": {
+      "n": 1218891,
+      "first": "2012-06-04 04:45:00",
+      "last": "2012-06-27 23:40:00",
+      "max_label_epoch": 1340841300
+    }
+  },
+  "validation_start_epoch": 1337757000,
+  "test_start_epoch": 1338785100,
+  "train_fraction": 0.025,
+  "train_sample_rows": 113622,
+  "seed": 42,
+  "validation_candidates": [
+    {
+      "maxDepth": 5,
+      "numTrees": 16,
+      "n": 648622,
+      "mae_mph": 3.144496298320024,
+      "rmse_mph": 5.7150820760972785,
+      "tp": 28905,
+      "fp": 5055,
+      "fn": 15391,
+      "tn": 599271,
+      "precision": 0.851148409893993,
+      "recall": 0.6525419902474264,
+      "f1": 0.7387292987119198
+    },
+    {
+      "maxDepth": 8,
+      "numTrees": 16,
+      "n": 648622,
+      "mae_mph": 3.01437370600149,
+      "rmse_mph": 5.56223487334176,
+      "tp": 28989,
+      "fp": 4884,
+      "fn": 15307,
+      "tn": 599442,
+      "precision": 0.8558143654237889,
+      "recall": 0.6544383240021673,
+      "f1": 0.7417006741803016
+    }
+  ],
+  "selected_depth": 8,
+  "test": {
+    "persistence": {
+      "n": 1218891,
+      "mae_mph": 3.4527375017698323,
+      "rmse_mph": 6.294419812306705,
+      "tp": 73144,
+      "fp": 22487,
+      "fn": 22447,
+      "tn": 1100813,
+      "precision": 0.7648565841620395,
+      "recall": 0.7651766379680095,
+      "f1": 0.7650165775904446
+    },
+    "random_forest": {
+      "n": 1218891,
+      "mae_mph": 3.2537084980296,
+      "rmse_mph": 5.869479285116952,
+      "tp": 60282,
+      "fp": 10466,
+      "fn": 35309,
+      "tn": 1112834,
+      "precision": 0.852066489512071,
+      "recall": 0.6306242219455807,
+      "f1": 0.7248089744437565
+    }
+  },
+  "manifest": {
+    "verified_at_utc": "2026-12-06T15:29:06.009624+00:00",
+    "original_provider": "https://github.com/liyaguang/DCRNN",
+    "note": "METR-LA measurements via GCGRNN mirror; dataset terms belong to original provider. No source application code reused.",
+    "files": [
+      {
+        "file": "metr-la.h5",
+        "source_url": "https://raw.githubusercontent.com/leilin-research/GCGRNN/master/data/METR-LA_traffic_speed/metr-la.h5",
+        "bytes": 57038056,
+        "sha256": "64784b76d6fb8ec9bff4b6decafb354da2bb37840468fdccee5044e511277c05"
+      },
+      {
+        "file": "sensor_locations.csv",
+        "source_url": "https://raw.githubusercontent.com/liyaguang/DCRNN/master/data/sensor_graph/graph_sensor_locations.csv",
+        "bytes": 6341,
+        "sha256": "eb8ea96e07358b45d0e4ba3b89c2673fa20c54af50150249e627389e749ade6f"
+      }
+    ]
+  },
+  "notes": [
+    "Test never used for parameter selection.",
+    "Prediction for t+15 uses only measurements at or before t.",
+    "Repeated observed zeros excluded, which can bias congestion coverage.",
+    "Single-node HDFS replication=1; Spark local[2], not a multi-machine benchmark."
+  ],
+  "duration_seconds": 304.32
+}

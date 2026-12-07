@@ -18,7 +18,10 @@ Mở http://localhost:8501. Những lần sau chỉ cần chạy lệnh cuối. 
 
 1. Mở **TP. Hồ Chí Minh → Quan sát**, chọn tháng 04/2021 và tất cả các đường. Chỉ ra 2.791 lượt cập nhật, 978 đoạn đường và tốc độ trung vị 6,0 km/h. Chọn một tên đường để minh họa bản đồ và biểu đồ theo giờ cùng đổi theo phạm vi.
 2. Mở **Dự báo 15 phút**. Chọn một đoạn để so sánh tốc độ thực tế và hai dự báo. Trên 127 mẫu kiểm tra, MAE của giữ tốc độ gần nhất là 4,80 km/h, của Random Forest là 7,14 km/h. Số mẫu kiểm tra nhỏ vì dữ liệu cập nhật không đều.
-3. Chọn **Los Angeles** ở thanh bên, chọn cảm biến và ngày. Chỉ đường tốc độ thực tế, dự báo và ngưỡng 30 mph. Ngưỡng này dùng riêng cho thực nghiệm Los Angeles. Số lượt cập nhật ở TP.HCM thể hiện độ phủ dữ liệu, không đo mật độ xe.
+3. Mở **Cảnh báo LOS 30 phút** của TP.HCM. Chọn ngày kiểm tra rồi đọc một dòng của đoạn đường để xem LOS ở khung đầu, dự báo cảnh báo E/F, sau đó đối chiếu với nhãn A–F đã ghi nhận ở khung kế tiếp (30 phút). So sánh với cách giữ nguyên trạng thái khung trước bằng số cảnh báo đúng, nhầm và bỏ sót.
+4. Chọn **Los Angeles** ở thanh bên, chọn cảm biến và ngày. Chỉ đường tốc độ thực tế, dự báo và ngưỡng 30 mph. Ngưỡng này dùng riêng cho thực nghiệm Los Angeles. Số lượt cập nhật ở TP.HCM thể hiện độ phủ dữ liệu, không đo mật độ xe.
+
+**Ví dụ để trình bày:** Chọn ngày 22/04/2021 và tìm đoạn 21263 trên đường Trương Định. Ở hai khung 00:00 và 00:30, LOS thực tế vẫn là F. Random Forest bỏ sót cả hai cảnh báo này; phương pháp giữ LOS trước dự báo đúng. Toàn tập kiểm tra có 107 khung E/F trên 116 khung nên cần đọc F1 cùng số cảnh báo nhầm và độ chính xác cân bằng.
 
 ## Nguồn
 

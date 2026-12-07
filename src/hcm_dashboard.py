@@ -102,22 +102,78 @@ def show_model(data):
     st.caption(f'{len(chosen):,} khung dự báo có quan sát đối chiếu trên đoạn đã chọn. Các khoảng thiếu dữ liệu được để trống.')
 
 
+
+def show_los():
+    st.subheader('Cảnh báo ùn tắc cho khung 30 phút kế tiếp')
+    st.write('LOS (Level of Service) mô tả chất lượng giao thông theo sáu mức A–F. '
+             'Đồ án quy ước E/F là nhóm cần cảnh báo. Mô hình dự báo nhóm của khung kế tiếp '
+             'từ trạng thái đã ghi nhận của cùng đoạn đường.')
+    metrics_path = OUT / 'los_metrics.json'
+    if not metrics_path.is_file() or not (OUT / 'los_predictions.parquet').is_file():
+        st.info('Thiếu kết quả LOS. Trong bản mã nguồn đầy đủ, chạy scripts/train_los.py bằng Spark rồi mở lại trang.')
+        return
+
+    metrics = json.loads(metrics_path.read_text(encoding='utf-8'))
+    forecasts = table('los_predictions.parquet')
+    rf = metrics['test']['random_forest']
+    baseline = metrics['test']['persistence']
+    n = metrics['test_rows']
+    a, b, c = st.columns(3)
+    a.metric('Khung kiểm tra', f'{n:,}')
+    b.metric('Khung có LOS E/F', f"{rf['tp'] + rf['fn']:,} / {n:,}")
+    c.metric('Cảnh báo đúng của mô hình', f"{rf['tp']:,} / {rf['tp'] + rf['fp']:,}")
+    st.caption(f"Từ {metrics['test_start'][:10]} đến {metrics['test_end'][:10]} có {metrics['test_segments']} đoạn và "
+               f"{metrics['test_days']} ngày đủ cặp quan sát trong tập kiểm tra. Các chỉ số phía trên dùng toàn tập.")
+
+    st.markdown('#### Đối chiếu theo ngày')
+    dates = forecasts.forecast_time.dt.date
+    day = st.selectbox('Ngày bắt đầu khung đích', sorted(dates.unique()), key='los_day',
+                       format_func=lambda value: value.strftime('%d/%m/%Y'))
+    detail = forecasts.loc[dates == day].sort_values(['forecast_time', 'segment_id']).copy()
+    group_names = {0: 'A–D', 1: 'E/F · cảnh báo'}
+    detail['prediction'] = detail.prediction.map(group_names)
+    detail['baseline'] = detail.baseline.map(group_names)
+    display = detail[['street_name', 'segment_id', 'input_time', 'current_los', 'forecast_time',
+                      'prediction', 'target_los', 'baseline']].copy()
+    display.columns = ['Đường', 'Mã đoạn', 'Đầu khung trước', 'LOS trước', 'Đầu khung đích',
+                       'Mô hình dự báo', 'LOS thực tế', 'Giữ LOS trước']
+    st.dataframe(display, hide_index=True, width='stretch')
+    st.caption('Hai mốc là giờ bắt đầu khung theo bảng nguồn và cách nhau đúng 30 phút. '
+               'Đối chiếu cột dự báo với LOS thực tế để nhận ra cảnh báo đúng và trường hợp bỏ sót.')
+
+    st.markdown('#### Hiệu quả trên toàn tập kiểm tra')
+    comparisons = []
+    for name, result in [('Random Forest', rf), ('Giữ LOS trước', baseline)]:
+        comparisons.append({
+            'Phương pháp': name, 'Precision': result['precision'], 'Recall': result['recall'],
+            'F1': result['f1'], 'Balanced accuracy': result['balanced_accuracy'], 'Cảnh báo đúng': result['tp'],
+            'Cảnh báo nhầm': result['fp'], 'Bỏ sót E/F': result['fn'], 'Đúng A–D': result['tn'],
+        })
+    st.dataframe(pd.DataFrame(comparisons).round(3), hide_index=True, width='stretch')
+    st.caption(f"Huấn luyện trên {metrics['train_rows']:,} cặp ở giai đoạn trước. "
+               "Precision là tỷ lệ cảnh báo đúng trong số lần phát cảnh báo. Recall là tỷ lệ khung E/F "
+               "được phát hiện. F1 của E/F có thể cao khi E/F chiếm đa số. Balanced accuracy là trung bình tỷ lệ nhận diện đúng của hai nhóm A–D và E/F.")
+
+
 def render():
     if not (OUT / 'hcm_observations.parquet').exists():
         st.info('Chạy python scripts/prepare_hcm.py để tải và chuẩn bị dữ liệu TP.HCM.')
         return
     data = table('hcm_observations.parquet')
     st.markdown(f'<header class="city-banner"><h1>Giao thông TP. Hồ Chí Minh</h1>'
-                f'<p>Lịch sử từ {data.local_time.min():%d/%m/%Y} đến {data.local_time.max():%d/%m/%Y} · Giờ Việt Nam</p></header>',
+                f'<p>Lịch sử từ {data.local_time.min():%d/%m/%Y} đến {data.local_time.max():%d/%m/%Y}</p></header>',
                 unsafe_allow_html=True)
-    page = st.radio('Góc nhìn', ['Quan sát','Dự báo 15 phút','Nguồn dữ liệu'],index=0,
+    page = st.radio('Góc nhìn', ['Quan sát','Dự báo 15 phút','Cảnh báo LOS 30 phút','Nguồn dữ liệu'],index=0,
                                 horizontal=True,label_visibility='collapsed')
     if page == 'Dự báo 15 phút':
         show_model(data)
+    elif page == 'Cảnh báo LOS 30 phút':
+        show_los()
     elif page == 'Nguồn dữ liệu':
         st.subheader('Dữ liệu tốc độ theo đoạn đường')
         st.write(f'{len(data):,} lượt cập nhật trên {data.segment_id.nunique():,} đoạn đường. Mỗi bản ghi có mã đoạn, thời điểm cập nhật và tốc độ. Tên đường và tọa độ được ghép qua bảng đoạn đường và nút giao.')
         st.write('Nguồn ghi nhận không đều theo thời gian và khu vực. Vì vậy, tốc độ tổng hợp mô tả các lượt ghi nhận trong bộ lọc. Việc suy rộng cho toàn thành phố cần dữ liệu có độ phủ đại diện.')
+        st.write('Tốc độ được đọc từ segment_status.csv và hiển thị theo giờ Việt Nam. Cảnh báo LOS sử dụng nhãn A–F trong train.csv và giữ nguyên ngày, khung giờ của bảng nguồn.')
         st.markdown(f'[Xem bộ dữ liệu gốc của Thành Nguyễn trên Kaggle]({SOURCE})')
     else:
         show_observations(data)

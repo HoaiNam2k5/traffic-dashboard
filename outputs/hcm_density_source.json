@@ -1,0 +1,10 @@
+{
+  "scope": "Mẫu khảo sát từ khung t=180 giây của clip DJI_0143, vòng xoay công cộng TP.HCM thuộc UIT-ADrone. Hai đoạn thuộc nhánh phải, một chiều xe chạy sang phải.",
+  "method": "Đếm tâm hộp nhận diện xe trong vùng ảnh đã ghi tọa độ. Ảnh hiển thị 960 px, nguồn 1080p rộng 1920 px; tỷ lệ gốc công bố 4,5 cm/px, tương ứng 9 cm/px trên ảnh này. Mật độ = số xe × 1.000 / chiều dài đoạn (m).",
+  "limitations": "Đây là mẫu ước tính từ hộp nhận diện trong một khung hình. Nhận diện có thể bỏ sót hoặc đếm nhầm; tỷ lệ khoảng cách dựa trên nhật ký bay, chưa được đo kiểm tại mặt đường. Hai đoạn dài 16,2 m và 15,3 m chỉ mô tả vùng ảnh đã khảo sát. Nhãn đoạn E1/E2 do đồ án đặt; dữ liệu chưa ghép với mạng đường UTraffic hoặc dùng để huấn luyện LOS.",
+  "dataset_url": "https://uit-together.github.io/datasets/UIT-ADrone/",
+  "frame_url": "https://raw.githubusercontent.com/NickHolden404/vn-drone-traffic/ecaedcc382fedddf2848ec5594886bf400b1117d/docs/img/analytics_DJI_0143.webp",
+  "calibration_url": "https://raw.githubusercontent.com/NickHolden404/vn-drone-traffic/ecaedcc382fedddf2848ec5594886bf400b1117d/docs/results.md",
+  "clip_time_s": 180,
+  "image_sha256": "ddd31eed625c93c373d367a34b5917dbfa3a35038c1320fda90bd8a1d0b9fd77"
+}

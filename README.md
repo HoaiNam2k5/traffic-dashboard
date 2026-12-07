@@ -27,3 +27,10 @@ Mở http://localhost:8501. Những lần sau chỉ cần chạy lệnh cuối. 
 
 - [Dữ liệu giao thông TP.HCM](https://www.kaggle.com/datasets/thanhnguyen2612/traffic-flow-data-in-ho-chi-minh-city-viet-nam)
 - [Dữ liệu cảm biến METR-LA](https://github.com/liyaguang/DCRNN)
+
+
+## Mẫu ước tính mật độ từ ảnh TP.HCM
+
+Mở **Mật độ xe/km**. Mẫu lấy từ khung t=180 giây của DJI_0143 (UIT-ADrone), đếm tâm hộp nhận diện trong hai đoạn ảnh thuộc nhánh phải vòng xoay. Đoạn E1 dài 16,2 m có 3 xe được nhận diện, tương ứng khoảng 185,2 xe/km. Đoạn E2 dài 15,3 m có 0 hộp xe trong vùng đếm.
+
+Chiều dài ước tính từ tỷ lệ nhật ký bay công bố, chưa đo kiểm tại đường. Kết quả chỉ là một mẫu ảnh có thể chịu sai số nhận diện và tỷ lệ. Nguồn và phương pháp hiện ngay trong màn hình mật độ. Nhóm dùng mẫu này minh họa công thức N/L; dữ liệu chưa ghép với UTraffic để huấn luyện dự báo.

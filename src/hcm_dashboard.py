@@ -155,20 +155,56 @@ def show_los():
                "được phát hiện. F1 của E/F có thể cao khi E/F chiếm đa số. Balanced accuracy là trung bình tỷ lệ nhận diện đúng của hai nhóm A–D và E/F.")
 
 
+def show_density():
+    st.subheader('Mật độ phương tiện theo đoạn quan sát')
+    counts_file = OUT / 'hcm_density.csv'
+    source_file = OUT / 'hcm_density_source.json'
+    if not counts_file.is_file() or not source_file.is_file():
+        st.info('Chưa có kết quả đếm xe và thông tin hiệu chuẩn cho mục mật độ.')
+        return
+    counts = pd.read_csv(counts_file)
+    source = json.loads(source_file.read_text(encoding='utf-8'))
+    st.write(source['scope'])
+    locations = counts.drop_duplicates('segment_id').set_index('segment_id').segment_name
+    segment = st.selectbox('Đoạn quan sát', locations.index.tolist(),
+                           format_func=locations.get, key='density_segment')
+    samples = counts[counts.segment_id == segment].sort_values('frame_id').set_index('frame_id')
+    frame = st.selectbox('Khung hình', samples.index.tolist(), key='density_frame')
+    selected = samples.loc[frame]
+    a, b, c = st.columns(3)
+    a.metric('Xe ghi nhận trong đoạn', f'{int(selected.vehicle_count)} xe')
+    b.metric('Chiều dài đoạn ước tính', f'{selected.length_m:.2f} m')
+    c.metric('Mật độ ước tính', f'{selected.density_veh_km:.1f} xe/km')
+    st.caption(f'{int(selected.vehicle_count)} xe × 1.000 / {selected.length_m:.2f} m. '
+               'Mỗi lần đếm sử dụng một khung hình riêng.')
+    comparison = counts[counts.frame_id == frame][
+        ['segment_name','vehicle_count','length_m','density_veh_km']].copy()
+    comparison.columns = ['Đoạn quan sát','Xe ghi nhận','Chiều dài (m)','Mật độ (xe/km)']
+    st.dataframe(comparison.round(2), hide_index=True, width='stretch')
+    st.caption(source['method'])
+    st.write(source['limitations'])
+    st.markdown(f"[Xem dữ liệu ảnh gốc]({source['dataset_url']}) · "
+                f"[Đối chiếu khung hình dùng để đếm]({source['frame_url']})")
+    st.download_button('Tải số đếm và mật độ của các đoạn', counts.to_csv(index=False).encode('utf-8-sig'),
+                       'mat-do-doan-duong-tphcm.csv', 'text/csv')
+
+
 def render():
     if not (OUT / 'hcm_observations.parquet').exists():
         st.info('Chạy python scripts/prepare_hcm.py để tải và chuẩn bị dữ liệu TP.HCM.')
         return
     data = table('hcm_observations.parquet')
     st.markdown(f'<header class="city-banner"><h1>Giao thông TP. Hồ Chí Minh</h1>'
-                f'<p>Lịch sử từ {data.local_time.min():%d/%m/%Y} đến {data.local_time.max():%d/%m/%Y}</p></header>',
+                '<p>Quan sát tốc độ, cảnh báo LOS và mật độ theo đoạn đường</p></header>',
                 unsafe_allow_html=True)
-    page = st.radio('Góc nhìn', ['Quan sát','Dự báo 15 phút','Cảnh báo LOS 30 phút','Nguồn dữ liệu'],index=0,
+    page = st.radio('Góc nhìn', ['Quan sát','Dự báo 15 phút','Cảnh báo LOS 30 phút','Mật độ xe/km','Nguồn dữ liệu'],index=0,
                                 horizontal=True,label_visibility='collapsed')
     if page == 'Dự báo 15 phút':
         show_model(data)
     elif page == 'Cảnh báo LOS 30 phút':
         show_los()
+    elif page == 'Mật độ xe/km':
+        show_density()
     elif page == 'Nguồn dữ liệu':
         st.subheader('Dữ liệu tốc độ theo đoạn đường')
         st.write(f'{len(data):,} lượt cập nhật trên {data.segment_id.nunique():,} đoạn đường. Mỗi bản ghi có mã đoạn, thời điểm cập nhật và tốc độ. Tên đường và tọa độ được ghép qua bảng đoạn đường và nút giao.')

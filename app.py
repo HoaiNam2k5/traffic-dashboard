@@ -5,17 +5,22 @@ from src.la_dashboard import render as los_angeles
 
 st.set_page_config(page_title='TrafficScope · Phân tích giao thông', page_icon='🚦', layout='wide')
 st.markdown("""<style>
-.block-container{max-width:1320px;padding-top:2.65rem;padding-bottom:3rem}
-h1,h2,h3{letter-spacing:-.035em}
-[data-testid="stMetric"]{border:1px solid #d7e5e5;border-top:3px solid #168778;border-radius:.7rem;padding:.85rem 1rem;background:white}
-[data-testid="stMetricValue"]{color:#153e47;font-variant-numeric:tabular-nums}
-[data-testid="stSidebar"]{border-right:1px solid #d7e5e5}
-.city-banner{background:linear-gradient(112deg,#103944,#17665f);color:white;border-radius:16px;padding:1.4rem 1.75rem;margin-bottom:1rem}
-.city-banner h1{color:white;font-size:clamp(1.65rem,3vw,2.6rem);padding:0 0 .3rem}
-.city-banner p{color:#d7eeeb;font-size:.9rem;margin:0}
-[data-testid="stRadio"] [role="radiogroup"]{gap:.5rem;flex-wrap:wrap}
-[data-testid="stRadio"] [role="radiogroup"] label{padding:.32rem .75rem;border:1px solid #cfdddf;border-radius:8px}
-[data-testid="stRadio"] [role="radiogroup"] label:has(input:checked){background:#e1f3ee;border-color:#78aa9d}
+.block-container{max-width:1490px;padding-top:3.5rem}
+[data-testid="stAppViewContainer"],[data-testid="stApp"]{font-family:Arial,sans-serif}
+h1,h2,h3{font-family:Arial,sans-serif;letter-spacing:normal;line-height:1.35}
+.js-plotly-plot .main-svg text{font-family:Arial,sans-serif!important}
+[data-testid="stMetric"]{padding:.55rem .8rem;border-left:1px solid #bcc8c2}
+[data-testid="stMetricValue"]{font-variant-numeric:tabular-nums;color:#35423c;font-size:1.45rem;font-weight:500}
+.st-key-primary_metric [data-testid="stMetric"]{border-left:4px solid #24634e;background:#edf4ef}
+.st-key-primary_metric [data-testid="stMetricValue"]{color:#164735;font-size:clamp(1.8rem,3vw,2.35rem);font-weight:700}
+.st-key-primary_metric [data-testid="stMetricLabel"] p{font-weight:700;color:#24372d}
+.st-key-warning_result strong{color:#803619}
+[data-testid="stSidebar"]{border-right:1px solid #dbd9d0}
+.city-banner{border-bottom:1px solid #c8c7bc;padding:.7rem 0 .8rem}
+.city-banner h1{font-family:Arial,sans-serif;font-weight:600;font-size:clamp(1.7rem,3vw,2.25rem);line-height:1.35;padding:0;color:#202927}
+.city-banner p{color:#505950;margin:.3rem 0 0}
+[data-testid="stRadio"] [role="radiogroup"]{gap:1rem;flex-wrap:wrap}
+[data-testid="stRadio"] label:has(input:checked){border-bottom:2px solid #27715e}
 </style>""", unsafe_allow_html=True)
 st.sidebar.title('TrafficScope')
 city = st.sidebar.selectbox('Bộ dữ liệu', ['TP. Hồ Chí Minh', 'Los Angeles'], key='city')

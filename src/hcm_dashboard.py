@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pandas as pd
 import plotly.express as px
+import plotly.graph_objects as go
 import streamlit as st
 
 OUT = Path(__file__).resolve().parents[1] / 'outputs'
@@ -23,17 +24,18 @@ def table(name):
 
 def show_observations(data):
     months = data.local_time.dt.strftime('%Y-%m')
-    left, right = st.columns([1, 2])
+    left = right = st.sidebar
     month = left.selectbox('Tháng quan sát', sorted(months.unique(), reverse=True))
     period = data[months == month]
     streets = period.street_name.value_counts().index.tolist()
     street = right.selectbox('Tên đường', [None, *streets], format_func=lambda x: x or 'Tất cả các đường')
     selected = period if street is None else period[period.street_name == street]
     a, b, c = st.columns(3)
-    a.metric('Tốc độ trung vị', f'{selected.velocity.median():.1f} km/h')
+    with a.container(key='primary_metric'):
+        st.metric('Tốc độ trung vị', f'{selected.velocity.median():.1f} km/h')
     b.metric('Đoạn đường có dữ liệu', f'{selected.segment_id.nunique():,}')
     c.metric('Lượt cập nhật', f'{len(selected):,}')
-    st.caption('Mỗi lượt cập nhật có cùng trọng số. Các đoạn đường có tần suất ghi nhận khác nhau.')
+
     main, detail = st.columns([1.45, 1])
     with main:
         st.subheader('Tốc độ theo đoạn đường')
@@ -41,15 +43,34 @@ def show_observations(data):
             lat=('lat','first'), lon=('long','first'), road=('street_name','first'),
             speed=('velocity','median'), n=('velocity','size')).dropna(subset=['lat','lon'])
         if not points.empty:
-            fig = px.scatter_map(points, lat='lat', lon='lon', color='speed', hover_name='road',
-                                 hover_data={'lat':False,'lon':False,'segment_id':True,'n':True},
-                                 labels={'speed':'km/h','n':'Lượt cập nhật','segment_id':'Đoạn'},
-                                 color_continuous_scale=['#ae3736','#f3b65e','#178779'],
-                                 center={'lat':points.lat.median(),'lon':points.lon.median()},
-                                 zoom=10 if street is None else 12, map_style='carto-positron')
-            fig.update_layout(height=380, margin=dict(l=0,r=0,t=0,b=0))
+            geometry_file = OUT / 'hcm_geometry.parquet'
+            if geometry_file.exists():
+                roads = points.merge(table('hcm_geometry.parquet'), on='segment_id', validate='one_to_one')
+                fig = go.Figure()
+                for low, high, label, color in [(0,10,'< 10','#b03928'),(10,25,'10–<25','#e98733'),
+                                                (25,40,'25–<40','#af9731'),(40,float('inf'),'≥ 40','#26735d')]:
+                    subset = roads[(roads.speed >= low) & (roads.speed < high)]
+                    if subset.empty:
+                        continue
+                    latitudes, longitudes, hints = [], [], []
+                    for road in subset.itertuples():
+                        latitudes.extend([road.lat_snode,road.lat_enode,None])
+                        longitudes.extend([road.long_snode,road.long_enode,None])
+                        hint = f'{road.road} · {road.speed:.1f} km/h · {road.n} lượt'
+                        hints.extend([hint,hint,None])
+                    fig.add_scattermap(lat=latitudes,lon=longitudes,mode='lines',name=label,
+                                       line=dict(color=color,width=4),text=hints,hoverinfo='text')
+                fig.update_layout(map=dict(style='carto-positron',center=dict(lat=points.lat.median(),
+                                  lon=points.lon.median()),zoom=10 if street is None else 14),
+                                  legend=dict(orientation='h',title_text='km/h'))
+                note = 'Nét màu nối hai đầu mỗi đoạn, biểu thị tốc độ trung vị.'
+            else:
+                fig = px.scatter_map(points,lat='lat',lon='lon',color='speed',hover_name='road',
+                                     labels={'speed':'km/h'},zoom=10,map_style='carto-positron')
+                note = 'Mỗi điểm biểu thị vị trí giữa đoạn đường.'
+            fig.update_layout(height=450, margin=dict(l=0,r=0,t=0,b=0))
             st.plotly_chart(fig, width='stretch')
-            st.caption('Mỗi điểm là trung điểm hai đầu đoạn đường. Màu biểu thị tốc độ trung vị.')
+            st.caption(note)
         else:
             st.info('Phạm vi này thiếu tọa độ để vẽ bản đồ.')
     with detail:
@@ -59,9 +80,14 @@ def show_observations(data):
                      labels={'local_time':'Giờ Việt Nam','median':'Trung vị (km/h)','size':'Lượt cập nhật'},
                      color_discrete_sequence=[TEAL])
         fig.update_xaxes(range=[-.5,23.5], dtick=3)
-        fig.update_layout(height=380,margin=dict(l=0,r=8,t=12,b=0))
+        fig.update_layout(height=205,margin=dict(l=0,r=8,t=12,b=0))
         st.plotly_chart(fig,width='stretch')
-        st.caption('Giờ trống là giờ thiếu quan sát trong phạm vi đang xem.')
+        st.caption('Giờ trống là giờ thiếu quan sát.')
+        st.subheader('Các đoạn chậm nhất')
+        ranked = points.sort_values(['speed','n'],ascending=[True,False]).head(5)
+        listing = ranked[['road','segment_id','speed','n']].copy()
+        listing.columns = ['Đường','Đoạn','km/h','Lượt đo']
+        st.dataframe(listing,hide_index=True,width='stretch')
     with st.expander('Bảng quan sát và tải CSV'):
         rows = selected[['local_time','street_name','segment_id','velocity']].sort_values('local_time')
         rows.columns = ['Giờ Việt Nam','Tên đường','Mã đoạn','Tốc độ (km/h)']
@@ -81,8 +107,13 @@ def show_model(data):
     rf = metrics['test']['random_forest']
     base = metrics['test']['persistence']
     a,b,c = st.columns(3)
-    a.metric('Sai số Random Forest', f"{rf['mae_kmh']:.2f} km/h")
-    b.metric('Sai số khi giữ tốc độ cũ', f"{base['mae_kmh']:.2f} km/h")
+    for col, label, value in [(a, 'Sai số Random Forest', rf['mae_kmh']),
+                              (b, 'Sai số khi giữ tốc độ cũ', base['mae_kmh'])]:
+        if value < max(rf['mae_kmh'], base['mae_kmh']):
+            with col.container(key='primary_metric'):
+                st.metric(label + ' · MAE thấp hơn', f'{value:.2f} km/h')
+        else:
+            col.metric(label, f'{value:.2f} km/h')
     c.metric('Cặp quan sát kiểm tra', f"{metrics['test_rows']:,}")
     st.caption('MAE là độ lệch tuyệt đối trung bình trên toàn tập kiểm tra. Giá trị nhỏ hơn thể hiện dự báo sát quan sát hơn.')
     st.write(f"Tập kiểm tra từ {metrics['test_start'][:10]} đến {metrics['test_end'][:10]}. "
@@ -122,6 +153,9 @@ def show_los():
     a.metric('Khung kiểm tra', f'{n:,}')
     b.metric('Khung có LOS E/F', f"{rf['tp'] + rf['fn']:,} / {n:,}")
     c.metric('Cảnh báo đúng của mô hình', f"{rf['tp']:,} / {rf['tp'] + rf['fp']:,}")
+    with st.container(key='warning_result'):
+        st.markdown(f"Random Forest **bỏ sót {rf['fn']} khung E/F** và **báo nhầm {rf['fp']} khung A–D**. "
+                    f"Phương pháp giữ LOS trước bỏ sót {baseline['fn']} và báo nhầm {baseline['fp']}.")
     st.caption(f"Từ {metrics['test_start'][:10]} đến {metrics['test_end'][:10]} có {metrics['test_segments']} đoạn và "
                f"{metrics['test_days']} ngày đủ cặp quan sát trong tập kiểm tra. Các chỉ số phía trên dùng toàn tập.")
 
@@ -149,6 +183,12 @@ def show_los():
             'F1': result['f1'], 'Balanced accuracy': result['balanced_accuracy'], 'Cảnh báo đúng': result['tp'],
             'Cảnh báo nhầm': result['fp'], 'Bỏ sót E/F': result['fn'], 'Đúng A–D': result['tn'],
         })
+    matrix = [[rf['tn'], rf['fp']], [rf['fn'],rf['tp']]]
+    chart = px.imshow(matrix,x=['Dự báo A–D','Dự báo E/F'],y=['Thực tế A–D','Thực tế E/F'],
+                      text_auto=True,aspect='auto',color_continuous_scale=['#f3eee1','#34725d'])
+    chart.update_layout(title='Random Forest · số khung theo kết quả',height=245,coloraxis_showscale=False,
+                        margin=dict(t=45,b=10))
+    st.plotly_chart(chart,width='stretch')
     st.dataframe(pd.DataFrame(comparisons).round(3), hide_index=True, width='stretch')
     st.caption(f"Huấn luyện trên {metrics['train_rows']:,} cặp ở giai đoạn trước. "
                "Precision là tỷ lệ cảnh báo đúng trong số lần phát cảnh báo. Recall là tỷ lệ khung E/F "
@@ -174,7 +214,8 @@ def show_density():
     a, b, c = st.columns(3)
     a.metric('Xe ghi nhận trong đoạn', f'{int(selected.vehicle_count)} xe')
     b.metric('Chiều dài đoạn ước tính', f'{selected.length_m:.2f} m')
-    c.metric('Mật độ ước tính', f'{selected.density_veh_km:.1f} xe/km')
+    with c.container(key='primary_metric'):
+        st.metric('Mật độ ước tính', f'{selected.density_veh_km:.1f} xe/km')
     st.caption(f'{int(selected.vehicle_count)} xe × 1.000 / {selected.length_m:.2f} m. '
                'Mỗi lần đếm sử dụng một khung hình riêng.')
     comparison = counts[counts.frame_id == frame][
@@ -195,7 +236,7 @@ def render():
         return
     data = table('hcm_observations.parquet')
     st.markdown(f'<header class="city-banner"><h1>Giao thông TP. Hồ Chí Minh</h1>'
-                '<p>Quan sát tốc độ, cảnh báo LOS và mật độ theo đoạn đường</p></header>',
+                '<p>Tốc độ lịch sử · 07/2020 – 04/2021</p></header>',
                 unsafe_allow_html=True)
     page = st.radio('Góc nhìn', ['Quan sát','Dự báo 15 phút','Cảnh báo LOS 30 phút','Mật độ xe/km','Nguồn dữ liệu'],index=0,
                                 horizontal=True,label_visibility='collapsed')

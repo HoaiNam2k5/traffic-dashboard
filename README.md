@@ -1,36 +1,54 @@
-# TrafficScope · Demo giao thông
+# TrafficScope · Giao thông TP. Hồ Chí Minh
 
-Dashboard dùng kết quả đã xử lý bằng HDFS và Spark cho TP.HCM và Los Angeles. Người demo cần Python 3.12 và kết nối mạng khi cài thư viện lần đầu. Dữ liệu để chạy thử có sẵn trong thư mục outputs. Nền bản đồ dùng dịch vụ trực tuyến.
+Khám phá tốc độ theo đoạn đường, đối chiếu cảnh báo ùn tắc với quan sát thực tế và xem cách tính mật độ xe từ ảnh drone. Dashboard Streamlit đọc kết quả đã xử lý bằng HDFS và Apache Spark. Bản bàn giao đã kèm dữ liệu để chạy demo trên máy cá nhân.
 
-## Mở trên Windows
+**[Tải bản demo (.zip)](https://github.com/HoaiNam2k5/traffic-dashboard/archive/refs/heads/main.zip)** · [Cài đặt trên Windows](#cài-đặt-trên-windows) · [Kịch bản demo](#kịch-bản-demo)
 
-Clone repo hoặc chọn Code → Download ZIP trên GitHub và giải nén. Mở PowerShell trong thư mục có app.py, chạy lần lượt:
+![Bản đồ tốc độ theo đoạn đường, biểu đồ theo giờ và các chỉ số giao thông tại TP.HCM trong tháng 4 năm 2021](docs/dashboard.png)
+
+## Cài đặt trên Windows
+
+Cần **Python 3.12** và mạng để tải thư viện lần đầu. Dashboard chạy độc lập với Docker và Spark. Nền bản đồ lấy trực tuyến, còn các bảng số liệu và kết quả mô hình nằm trong thư mục `outputs/`.
+
+1. Tải ZIP ở đầu trang, chọn **Extract All** để giải nén. Nếu dùng Git, có thể chạy `git clone https://github.com/HoaiNam2k5/traffic-dashboard.git`.
+2. Mở thư mục chứa **cả `app.py` và `requirements.txt`**. Bấm vào thanh địa chỉ của File Explorer, gõ `powershell` rồi nhấn Enter.
+3. Chạy lần lượt ba lệnh dưới đây. Lệnh đầu tạo môi trường Python riêng, lệnh thứ hai cài đúng phiên bản thư viện, lệnh cuối mở dashboard.
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
-.\.venv\Scripts\python -m streamlit run app.py
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m streamlit run app.py
 ```
 
-Mở http://localhost:8501. Những lần sau chỉ cần chạy lệnh cuối. Nhấn Ctrl+C trong PowerShell để dừng.
+Trình duyệt sẽ mở ở **[localhost:8501](http://localhost:8501)**. Giữ cửa sổ PowerShell mở trong suốt buổi demo. Nhấn **Ctrl+C** để dừng. Lần sau chỉ cần chạy lại lệnh cuối. Với bản clone bằng Git, chạy `git pull --ff-only` để nhận bản mới; với bản ZIP, tải và giải nén lại.
 
-## Trình bày trong 3 phút
+## Kịch bản demo
 
-1. Mở **TP. Hồ Chí Minh → Quan sát**, chọn tháng 04/2021 và tất cả các đường. Chỉ ra 2.791 lượt cập nhật, 978 đoạn đường và tốc độ trung vị 6,0 km/h. Chọn một tên đường để minh họa bản đồ và biểu đồ theo giờ cùng đổi theo phạm vi.
-2. Mở **Dự báo 15 phút**. Chọn một đoạn để so sánh tốc độ thực tế và hai dự báo. Trên 127 mẫu kiểm tra, MAE của giữ tốc độ gần nhất là 4,80 km/h, của Random Forest là 7,14 km/h. Số mẫu kiểm tra nhỏ vì dữ liệu cập nhật không đều.
-3. Mở **Cảnh báo LOS 30 phút** của TP.HCM. Chọn ngày kiểm tra rồi đọc một dòng của đoạn đường để xem LOS ở khung đầu, dự báo cảnh báo E/F, sau đó đối chiếu với nhãn A–F đã ghi nhận ở khung kế tiếp (30 phút). So sánh với cách giữ nguyên trạng thái khung trước bằng số cảnh báo đúng, nhầm và bỏ sót.
-4. Chọn **Los Angeles** ở thanh bên, chọn cảm biến và ngày. Chỉ đường tốc độ thực tế, dự báo và ngưỡng 30 mph. Ngưỡng này dùng riêng cho thực nghiệm Los Angeles. Số lượt cập nhật ở TP.HCM thể hiện độ phủ dữ liệu, không đo mật độ xe.
+| Góc nhìn | Thao tác | Điểm cần giải thích |
+|---|---|---|
+| **Quan sát** | Chọn TP.HCM, tháng **2021-04**, tất cả các đường. Sau đó lọc một tên đường. | Tháng này có **2.791 lượt cập nhật**, **978 đoạn**, tốc độ trung vị **6,0 km/h**. Nét màu nối hai đầu đoạn. Biểu đồ giờ và bảng các đoạn chậm nhất dùng cùng bộ lọc. |
+| **Dự báo 15 phút** | Chọn một đoạn trong tập kiểm tra và so sánh tốc độ quan sát với hai dự báo. | MAE là độ lệch tuyệt đối trung bình. Trên **127 mẫu**, giữ tốc độ gần nhất đạt **4,80 km/h**, thấp hơn Random Forest **7,14 km/h**. |
+| **Cảnh báo LOS 30 phút** | Chọn **22/04/2021**, tìm đoạn **21263 – Trương Định**, xem hai khung **00:00** và **00:30**. | LOS thực tế là F ở cả hai khung. Random Forest bỏ sót cả hai; cách giữ trạng thái trước phát hiện đúng. Biểu đồ bốn ô cho biết số cảnh báo đúng, nhầm và bỏ sót trên toàn tập. |
+| **Mật độ xe/km** | Chọn E1, đọc số xe và chiều dài, rồi chuyển sang E2. | E1 có **3 xe được nhận diện trên 16,2 m**, tương ứng **185,2 xe/km**. E2 có **0 xe được nhận diện trên 15,3 m**. Đây là hai vùng ngắn trong **một khung ảnh** tại vòng xoay. |
+| **Los Angeles** | Đổi bộ dữ liệu ở thanh bên, chọn cảm biến, ngày và đơn vị. | Thực nghiệm METR-LA dùng ngưỡng **30 mph** làm chỉ báo tốc độ thấp. Kết quả được đánh giá riêng với TP.HCM. |
 
-**Ví dụ để trình bày:** Chọn ngày 22/04/2021 và tìm đoạn 21263 trên đường Trương Định. Ở hai khung 00:00 và 00:30, LOS thực tế vẫn là F. Random Forest bỏ sót cả hai cảnh báo này; phương pháp giữ LOS trước dự báo đúng. Toàn tập kiểm tra có 107 khung E/F trên 116 khung nên cần đọc F1 cùng số cảnh báo nhầm và độ chính xác cân bằng.
+**Cách đọc kết quả LOS.** Đồ án quy ước E/F là cảnh báo cho khung 30 phút kế tiếp trên cùng đoạn đường. Trong 116 khung kiểm tra có tới 107 khung E/F. Random Forest phát hiện 105 khung, báo nhầm 3; giữ trạng thái gần nhất phát hiện đủ 107, cũng báo nhầm 3. Tỷ lệ E/F cao cần được tính đến khi diễn giải F1.
 
-## Nguồn
+**Phạm vi dữ liệu.** Tốc độ và LOS TP.HCM là dữ liệu lịch sử. Mẫu mật độ dùng hộp nhận diện và chiều dài ước tính từ tỷ lệ ảnh drone. Sai số đếm hoặc sai số chiều dài đều ảnh hưởng kết quả xe/km.
 
-- [Dữ liệu giao thông TP.HCM](https://www.kaggle.com/datasets/thanhnguyen2612/traffic-flow-data-in-ho-chi-minh-city-viet-nam)
-- [Dữ liệu cảm biến METR-LA](https://github.com/liyaguang/DCRNN)
+## Khi gặp lỗi
 
+| Dấu hiệu | Cách xử lý |
+|---|---|
+| Windows không nhận `py -3.12` | Kiểm tra bằng `py -0p`. Nếu thiếu, cài Python 3.12 kèm Python Launcher rồi mở lại PowerShell. |
+| Không tìm thấy `requirements.txt` hoặc `app.py` | Chạy `dir` và chuyển vào thư mục con đã giải nén chứa hai tệp đó. |
+| Cổng 8501 đang được sử dụng | Thêm `--server.port 8502` vào cuối lệnh chạy Streamlit, rồi mở địa chỉ mà PowerShell hiển thị. |
+| Thiếu bảng kết quả hoặc nền bản đồ trống | Kiểm tra thư mục `outputs/` đã được giải nén cùng mã nguồn. Nếu chỉ thiếu nền bản đồ, kiểm tra kết nối mạng. |
 
-## Mẫu ước tính mật độ từ ảnh TP.HCM
+## Nguồn và tệp bàn giao
 
-Mở **Mật độ xe/km**. Mẫu lấy từ khung t=180 giây của DJI_0143 (UIT-ADrone), đếm tâm hộp nhận diện trong hai đoạn ảnh thuộc nhánh phải vòng xoay. Đoạn E1 dài 16,2 m có 3 xe được nhận diện, tương ứng khoảng 185,2 xe/km. Đoạn E2 dài 15,3 m có 0 hộp xe trong vùng đếm.
+- [Bộ dữ liệu giao thông TP.HCM](https://www.kaggle.com/datasets/thanhnguyen2612/traffic-flow-data-in-ho-chi-minh-city-viet-nam) cung cấp tốc độ, mạng đường và cột LOS.
+- [UIT-ADrone](https://uit-together.github.io/datasets/UIT-ADrone/) và [khung ảnh đã phân tích](https://github.com/NickHolden404/vn-drone-traffic/tree/ecaedcc382fedddf2848ec5594886bf400b1117d) là nguồn cho mẫu mật độ.
+- [METR-LA / DCRNN](https://github.com/liyaguang/DCRNN) là nguồn cho thực nghiệm Los Angeles.
 
-Chiều dài ước tính từ tỷ lệ nhật ký bay công bố, chưa đo kiểm tại đường. Kết quả chỉ là một mẫu ảnh có thể chịu sai số nhận diện và tỷ lệ. Nguồn và phương pháp hiện ngay trong màn hình mật độ. Nhóm dùng mẫu này minh họa công thức N/L; dữ liệu chưa ghép với UTraffic để huấn luyện dự báo.
+Điểm vào là [app.py](app.py). Mã giao diện nằm trong [src](src), các bảng để chạy và đối chiếu kết quả nằm trong [outputs](outputs). Repo này phục vụ trình diễn kết quả đã huấn luyện.

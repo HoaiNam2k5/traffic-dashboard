@@ -66,7 +66,8 @@ def render():
         st.subheader(f'Cảm biến {sensor_id} · {selected_day}')
         a,b,c,d = st.columns(4)
         a.metric('Tốc độ quan sát trung bình', f'{selected.label.mean()*factor:.1f} {units}', help='Tại thời điểm đích t+15 phút, trong ngày và cảm biến đã chọn.')
-        b.metric('Tỷ lệ ùn tắc quy ước', f'{(selected.label < threshold).mean()*100:.1f}%', help='Tỷ lệ mẫu hợp lệ có tốc độ đích dưới ngưỡng.')
+        with b.container(key='primary_metric'):
+            st.metric('Tỷ lệ ùn tắc quy ước', f'{(selected.label < threshold).mean()*100:.1f}%', help='Tỷ lệ mẫu hợp lệ có tốc độ đích dưới ngưỡng.')
         c.metric('Sai số dự đoán MAE', f'{(selected.prediction-selected.label).abs().mean()*factor:.2f} {units}')
         d.metric('Quan sát hợp lệ', f'{len(selected):,}', help='Mỗi mẫu dự đoán dùng dữ liệu tại t và đánh giá bằng tốc độ quan sát tại t+15 phút.')
         fig = go.Figure()

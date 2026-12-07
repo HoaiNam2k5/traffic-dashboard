@@ -71,8 +71,10 @@ def render():
         c.metric('Sai số dự đoán MAE', f'{(selected.prediction-selected.label).abs().mean()*factor:.2f} {units}')
         d.metric('Quan sát hợp lệ', f'{len(selected):,}', help='Mỗi mẫu dự đoán dùng dữ liệu tại t và đánh giá bằng tốc độ quan sát tại t+15 phút.')
         fig = go.Figure()
+        timeline = selected.set_index('forecast_time').asfreq('5min')
+
         for column, label, color, dash in [('label','Quan sát tại t+15','#193c55','solid'),('prediction','Random Forest','#13a99b','solid'),('speed','Baseline giữ tốc độ tại t','#a9b3c1','dot')]:
-            fig.add_trace(go.Scatter(x=selected.forecast_time,y=selected[column]*factor,name=label,line={'color':color,'width':2.5,'dash':dash}))
+            fig.add_trace(go.Scatter(x=timeline.index,y=timeline[column]*factor,name=label,line={'color':color,'width':2.5,'dash':dash}))
         fig.add_hline(y=threshold*factor,line_dash='dash',line_color='#dd8452',annotation_text='Ngưỡng ùn tắc quy ước')
         fig.update_layout(height=400,margin={'l':10,'r':10,'t':20,'b':10},legend={'orientation':'h','y':1.15},
                           xaxis_title='Thời điểm được dự đoán t+15 phút',yaxis_title=f'Tốc độ ({units})',hovermode='x unified')
@@ -81,7 +83,10 @@ def render():
         st.write(f'Tốc độ dự đoán thấp nhất trong phạm vi đang xem là **{slow.prediction*factor:.1f} {units}**, '
                  f'tại **{slow.forecast_time:%H:%M}**. Các khoảng mất dữ liệu đã bị loại khỏi đánh giá.')
         table = selected[['timestamp','forecast_time','speed','label','prediction']].copy()
-        table.columns = ['Thời điểm đầu vào','Thời điểm dự đoán','Tốc độ tại t (mph)','Quan sát t+15 (mph)','Dự đoán t+15 (mph)']
+        speed_columns = ['speed', 'label', 'prediction']
+        table[speed_columns] = table[speed_columns] * factor
+        table.columns = ['Thời điểm đầu vào','Thời điểm dự đoán',f'Tốc độ tại t ({units})',
+                         f'Quan sát t+15 ({units})',f'Dự đoán t+15 ({units})']
         with st.expander('Xem và tải quan sát'):
             st.dataframe(table,hide_index=True,width='stretch')
             st.download_button('Tải CSV của bộ lọc',table.to_csv(index=False).encode('utf-8-sig'),f'traffic-{sensor_id}-{selected_day}.csv','text/csv')

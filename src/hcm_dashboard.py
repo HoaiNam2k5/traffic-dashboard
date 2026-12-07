@@ -88,6 +88,9 @@ def show_observations(data):
         listing = ranked[['road','segment_id','speed','n']].copy()
         listing.columns = ['Đường','Đoạn','km/h','Lượt đo']
         st.dataframe(listing,hide_index=True,width='stretch')
+    high = int(selected.velocity.gt(120).sum())
+    if high:
+        st.caption(f'Trong bộ lọc có {high:,} lượt trên 120 km/h. Các giá trị này được giữ theo nguồn và cần đối chiếu thiết bị.')
     with st.expander('Bảng quan sát và tải CSV'):
         rows = selected[['local_time','street_name','segment_id','velocity']].sort_values('local_time')
         rows.columns = ['Giờ Việt Nam','Tên đường','Mã đoạn','Tốc độ (km/h)']

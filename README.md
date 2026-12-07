@@ -36,6 +36,12 @@ Trình duyệt sẽ mở ở **[localhost:8501](http://localhost:8501)**. Giữ 
 
 **Phạm vi dữ liệu.** Tốc độ và LOS TP.HCM là dữ liệu lịch sử. Mẫu mật độ dùng hộp nhận diện và chiều dài ước tính từ tỷ lệ ảnh drone. Sai số đếm hoặc sai số chiều dài đều ảnh hưởng kết quả xe/km.
 
+## Đối chiếu dữ liệu khi demo
+
+- **Tên đường TP.HCM.** Bộ lọc dùng tên đã chuẩn hóa dấu tiếng Việt và khoảng trắng trên 1.068 lượt. Cả 90.938 lượt quan sát trên 10.027 đoạn đều khớp với nguồn về mã đoạn, tốc độ và thời gian.
+- **Tốc độ cao.** Nguồn có 448 lượt bằng 0 km/h và 107 lượt trên 120 km/h. Dashboard ghi chú số lượt trên 120 km/h theo bộ lọc đang chọn. Trung vị toàn bộ dữ liệu là **17 km/h**, kể cả khi loại thử cả hai nhóm.
+- **Đơn vị tại Los Angeles.** Chọn một cảm biến và ngày, chuyển giữa mph và km/h rồi mở bảng hoặc tải CSV. Các cột tốc độ đổi theo lựa chọn. Đường biểu diễn ngắt tại mốc 5 phút thiếu mẫu.
+
 ## Khi gặp lỗi
 
 | Dấu hiệu | Cách xử lý |
